@@ -1,5 +1,7 @@
 const MULTI_VALUE_FIELDS = [
 	"compradores",
+	"clasificacion2",
+	"clasificacion3",
 	"clasificacion4",
 	"clasificacion5",
 	"clasificacion6",
@@ -14,6 +16,8 @@ export function crearFiltrosRotacionIniciales() {
 	return {
 		busqueda: "",
 		compradores: [],
+		clasificacion2: [],
+		clasificacion3: [],
 		clasificacion4: [],
 		clasificacion5: [],
 		clasificacion6: [],
@@ -127,7 +131,7 @@ export function normalizarCompradoresRotacion(rows = []) {
 
 export function normalizarClasificacionRotacion(rows = [], numero) {
 	const number = Number(numero);
-	if (![4, 5, 6, 8].includes(number)) return [];
+	if (![2, 3, 4, 5, 6, 8].includes(number)) return [];
 	const prefix = `CA${String(number).padStart(2, "0")}`;
 	const codeKey = `${prefix}_CLASIF_${number}`;
 	const nameKey = `${prefix}_NOMBRE`;

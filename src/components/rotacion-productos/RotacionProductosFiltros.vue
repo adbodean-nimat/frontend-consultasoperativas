@@ -10,7 +10,7 @@
 
     <div v-for="classification in classifications" :key="classification.key" class="filter">
       <label :for="`rotacion-${classification.key}`" :title="classification.longLabel">{{ classification.label
-      }}</label>
+        }}</label>
       <MultiSelect :id="`rotacion-${classification.key}`" :modelValue="modelValue[classification.key]"
         :options="opciones[classification.key]" optionLabel="label" optionValue="value" optionDisabled="disabled"
         placeholder="Todas" filter display="chip" :maxSelectedLabels="1" :loading="clasificacionesCargando"
@@ -56,6 +56,8 @@ const props = defineProps({
 const emit = defineEmits(["update:modelValue"]);
 
 const classifications = [
+  { key: "clasificacion2", label: "Clasif. 2", longLabel: "Clasificación 2" },
+  { key: "clasificacion3", label: "Clasif. 3", longLabel: "Clasificación 3" },
   { key: "clasificacion4", label: "Clasif. 4", longLabel: "Clasificación 4" },
   { key: "clasificacion5", label: "Clasif. 5", longLabel: "Clasificación 5" },
   { key: "clasificacion6", label: "Clasif. 6", longLabel: "Clasificación 6" },

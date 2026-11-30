@@ -178,6 +178,8 @@ const normalizarTexto = (value) => String(value ?? "").trim().toLocaleLowerCase(
 
 const opciones = computed(() => ({
   compradores: compradores.value,
+  clasificacion2: clasificaciones.value.clasificacion2,
+  clasificacion3: clasificaciones.value.clasificacion3,
   clasificacion4: clasificaciones.value.clasificacion4,
   clasificacion5: clasificaciones.value.clasificacion5,
   clasificacion6: clasificaciones.value.clasificacion6,

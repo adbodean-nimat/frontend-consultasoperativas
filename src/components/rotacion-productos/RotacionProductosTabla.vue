@@ -11,7 +11,7 @@
     </Column>
     <Column field="nombreArticulo" header="Artículo" sortable frozen style="min-width: 19rem">
       <template #body="{ data }"><span class="article-name" :title="data.nombreArticulo">{{ display(data.nombreArticulo)
-      }}</span></template>
+          }}</span></template>
     </Column>
     <Column field="stockUnidades" header="Stock" sortable style="min-width: 7rem; text-align: center;"
       bodyClass="number-cell">
@@ -69,6 +69,10 @@
         {{ display(data.nombreComprador) }}
       </template>
     </Column>
+    <Column field="clasificacion2" header="Clasif. 2" sortable style="min-width: 10rem"><template #body="{ data }">{{
+      display(data.clasificacion2) }}</template></Column>
+    <Column field="clasificacion3" header="Clasif. 3" sortable style="min-width: 10rem"><template #body="{ data }">{{
+      display(data.clasificacion3) }}</template></Column>
     <Column field="clasificacion4" header="Clasif. 4" sortable style="min-width: 10rem"><template #body="{ data }">{{
       display(data.clasificacion4) }}</template></Column>
     <Column field="clasificacion5" header="Clasif. 5" sortable style="min-width: 10rem"><template #body="{ data }">{{
