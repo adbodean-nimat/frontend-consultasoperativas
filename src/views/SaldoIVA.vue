@@ -17,7 +17,7 @@
 
 <script setup>
 import Toast from "primevue/toast";
-import SaldoIVAReviewPanel from "@/components/SaldoIVAReviewPanel.vue";
+import SaldoIVAReviewPanel from "@/components/saldo-iva/SaldoIVAReviewPanel.vue";
 </script>
 
 <style scoped>

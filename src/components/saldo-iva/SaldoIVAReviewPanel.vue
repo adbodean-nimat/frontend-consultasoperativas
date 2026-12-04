@@ -1,5 +1,9 @@
 <template>
     <div>
+        <Dialog v-model:visible="visible" header="Configuración de Saldo de IVA" :modal="true" :closable="true"
+            :style="{ width: '975px' }">
+            <SaldoIVAReviewConfig :visible="visible = true" class="mb-2" />
+        </Dialog>
         <Panel class="mb-2" toggleable style="border-top-left-radius: 0px; border-top-right-radius: 0px;">
             <template #header>
                 <div class="flex items-center gap-2">
@@ -10,6 +14,10 @@
             <template #toggleicon="{ collapsed }">
                 <i class="pi pi-angle-down" v-if="collapsed"></i>
                 <i class="pi pi-angle-up" v-else></i>
+            </template>
+            <template #icons>
+                <Button variant="link" class="me-1" icon="pi pi-sliders-h" title="Configuración de Saldo de IVA"
+                    @click="visible = true" />
             </template>
             <div class="row g-3 align-items-end mb-4">
                 <div class="col-md-2">
@@ -73,14 +81,17 @@
 <script setup>
 import { ref } from "vue";
 import { useToast } from "primevue/usetoast";
+import Dialog from 'primevue/dialog';
 import Panel from "primevue/panel";
 import Button from "primevue/button";
 import DatePicker from "primevue/datepicker";
 import Select from "primevue/select";
 import { SaldoIVAMonitorApi } from "@/services/SaldoIVA";
+import SaldoIVAReviewConfig from "@/components/saldo-iva/SaldoIVAReviewConfig.vue";
 
 const toast = useToast();
 const loading = ref(false);
+const visible = ref(false);
 const result = ref(null);
 const mes = ref(null);
 const anio = ref(null);
