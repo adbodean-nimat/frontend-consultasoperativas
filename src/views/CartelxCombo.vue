@@ -172,6 +172,21 @@ export default {
         '<div class="invalid-feedback">Falta completa este campo.</div>' +
         '</div>' +
         '</div>' +
+        '<div class="col d-flex flex-column gap-1">' +
+        '<div class="input-group">' +
+        '<div class="input-group-text">' +
+        '<label class="form-check-label" for="checktitulo" style="margin-right:10px">Título: </label>' +
+        '<input class="form-check-input mt-0" id="checktitulo" type="checkbox" value="">' +
+        '</div>' +
+        '<input type="text" class="form-control" id="texttitulo" aria-label="Título del cartel" aria-describedby="texttitulo-error">' +
+        '<div class="invalid-feedback" id="texttitulo-error">Ingresá un título para el cartel.</div>' +
+        '</div>' +
+        '<select class="form-select form-select-sm d-none" id="disenocartel" aria-label="Diseño del cartel con título">' +
+        '<option value="">Diseño original</option>' +
+        '<option value="marco-rojo">Opción 1 · Marco rojo</option>' +
+        '<option value="titulo-rojo" selected>Opción 2 · Título rojo</option>' +
+        '</select>' +
+        '</div>' +
         '<div class="col d-flex input-group">' +
         '<div class="input-group-text">' +
         '<label class="form-check-label" for="cuotas" style="margin-right:10px">Cuotas: </label>' +
@@ -219,6 +234,9 @@ export default {
     var nroCuotas = gridElement.find('#nrocuotas');
     var checkCuotas = gridElement.find('#checkcuotas');
     var toolbarElement = gridElement.find('.k-grid-toolbar');
+    var checkTitulo = gridElement.find('#checktitulo');
+    var textTitulo = gridElement.find('#texttitulo');
+    var disenoCartel = gridElement.find('#disenocartel');
 
 
     comboArt.kendoNumericTextBox({
@@ -253,11 +271,32 @@ export default {
 
     toolbarElement.on("click", ".filter-clear", function (e) {
       comboArt.data("kendoNumericTextBox").value(null)
+      checkTitulo.prop('checked', false)
+      textTitulo.val('').removeClass('is-invalid')
+      disenoCartel.val('titulo-rojo').addClass('d-none')
+    })
+
+    toolbarElement.on('input change', '#texttitulo, #checktitulo', function () {
+      textTitulo.removeClass('is-invalid')
+    })
+
+    toolbarElement.on('change', '#checktitulo', function () {
+      disenoCartel.toggleClass('d-none', !this.checked)
     })
 
     toolbarElement.on("click", ".print", function () {
       var printableContent = '';
       var data = grid.dataSource.data();
+      var checkboxTitulo = checkTitulo.prop('checked');
+      var tituloCartel = textTitulo.val().trim();
+      if (checkboxTitulo && !tituloCartel) {
+        textTitulo.addClass('is-invalid').trigger('focus');
+        return;
+      }
+      if (!data.length) {
+        return;
+      }
+
       var dataAggregates = grid.dataSource.aggregates();
       var itemNombre = data[0].CMBA_NOMBRE
       var itemObservacion = data[0].CMBA_OBSERVACION
@@ -305,14 +344,17 @@ export default {
       var unidMed = ClasArt2 == '0004' ? 'M2' : 'unidad';
       var descuento = data[0].CMBD_POR_DESC
       var itemTextoPresentacion = data[0].Texto_presentacion
-      var itemAntesPrecio = data[0].CMBD_POR_DESC == 0 ? '' : '<span><small>Antes: </small></span><span style="font-size: 20px;"><strong>' + kendo.toString(itemPrecioCdoxCantidadSubtotal, "c2") + '</strong></span>';
+      var itemAntesPrecio = data[0].CMBD_POR_DESC == 0 ? '' : '<span class="precio-anterior"><small>Antes: </small><strong style="font-size: 20px;">' + itemPrecioCdoxCantidadSubtotal + '</strong></span>';
       var itemTextoPresentacionMejorando = data.length >= 1 && data[0].CMBD_POR_DESC == 0 ? "Comprando este articulo y accedes a la oferta de..." : data.length >= 1 && data[0].CMBD_POR_DESC >= 1 ? "Si compras este articulo, te ganas un descuento del " + kendo.format('{0:p2}', descuento / 100) + " y accedes a la oferta de..." : itemTextoPresentacion;
       var checkboxCuotas = checkCuotas[0].checked
       var NroCuotas = nroCuotas.val();
       var valorCuotas = sumWithInitial / NroCuotas
       //var Ahora12 = NroCuotas == 12 ? '- AHORA 12' : '';
-      var win = window.open('', '', 'width=1200, height=800, resizable=1, scrollbars=1'),
-        doc = win.document.open();
+      var win = window.open('', '', 'width=1200, height=800, resizable=1, scrollbars=1');
+      if (!win) {
+        return;
+      }
+      var doc = win.document.open();
       var htmlStart =
         '<html lang="es-AR">' +
         '<head>' +
@@ -321,41 +363,125 @@ export default {
         '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
         '<title>Cartel Combo</title>' +
         '<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">' +
-        '</head>' +
-        '<body>';
+        `<style>
+          body { margin: 0; }
+          .precio-anterior { color: #666; }
+          .precio-vigente { color: #198754; }
+          .importe-contado { font-size: 200px; font-weight: bold; }
+          .importe-con-cuotas { font-size: 10rem; font-weight: bold; }
+          .cartel-con-titulo {
+            border: 15px solid #198754;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+          }
+          .cartel-marco-rojo { border-color: #c52222; }
+          .cartel-titulo-rojo .titulo-remate { color: #c52222; }
+          .cartel-con-titulo .bloque-precio, .cartel-con-titulo footer { margin-top: auto; }
+          .cartel-con-titulo .bloque-precio {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            text-align: center;
+          }
+          .titulo-remate {
+            font-size: clamp(1.5rem, calc(var(--factor-texto, .08) * (100vw - 96px)), 26vh);
+            text-align: center;
+          }
+          .importe-remate {
+            font-size: min(calc(var(--factor-texto, .13) * (100vw - 96px)), 47vh);
+            font-weight: inherit;
+          }
+          .anterior-remate { margin: 0; font-size: clamp(1rem, 3vw, 2rem); }
+          .leyenda-contado {
+            margin-top: 24px;
+            padding: 4px 24px;
+            background: #198754;
+            color: #fff;
+            font-size: clamp(1rem, 2.5vw, 1.5625rem);
+            line-height: 1.2;
+          }
+          .pie-remate { font-size: clamp(1rem, 2vw, 1.25rem); }
+        </style>
+        <style id="estilos-impresion" media="print">
+          @page { size: A4 landscape; margin: 10mm; }
+          html, body { margin: 0; padding: 0; }
+          .hoja-cartel {
+            --alto-cartel: 189mm;
+            width: 277mm;
+            height: var(--alto-cartel);
+            overflow: var(--desborde-cartel, visible);
+            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact;
+          }
+          .cartel-combo {
+            box-sizing: border-box;
+            width: 100%;
+            min-height: var(--alto-cartel);
+            display: flex;
+            flex-direction: column;
+            overflow-wrap: anywhere;
+            transform: var(--transformacion-cartel, none);
+            transform-origin: top center;
+          }
+          .cartel-combo footer { margin-top: auto; }
+          .cartel-combo .bloque-precio {
+            flex: 1 0 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+          }
+          .cartel-combo .bloque-precio > .col { flex: none; }
+          .cartel-combo .importe-principal {
+            font-size: min(var(--tamano-impreso, 32mm), var(--limite-importe, 77mm));
+            line-height: 1.1;
+          }
+          .importe-con-cuotas { --limite-importe: 60mm; }
+          .titulo-remate { font-size: clamp(8mm, var(--tamano-impreso, 17mm), 54mm); }
+          .cartel-combo .importe-remate { line-height: 1; }
+          .anterior-remate { font-size: 7mm; }
+          .leyenda-contado { font-size: 6mm; }
+          .pie-remate { font-size: 4mm; }
+        </style>
+        </head>
+        <body><div class="hoja-cartel">`;
 
-      var contentBody =
-        '<div style="border: 15px solid #198754;" class="container-xxl rounded-1">' +
+      var pieCartelSinTitulo =
+        '<footer class="border-top border-success border-3 pt-2">' +
         '<div class="row pb-2">' +
         '<div class="col">' +
-        '<span><small>' + itemsCodArts.join(' - ') + '</small></span>' +
+        '<span><small>' + kendo.htmlEncode(itemsCodArts.join(' - ')) + '</small></span>' +
         '</div>' +
         '</div>' +
         '<div class="row align-items-start pb-2 mb-2">' +
         '<div class="col-8">' +
-        '<span><strong>' + itemNombre + '</strong></span>' +
+        '<span><strong>' + kendo.htmlEncode(itemNombre) + '</strong></span>' +
         '</div>' +
         '<div class="col-4 text-end">' +
         '<span><small>Fecha de emisión: ' + kendo.toString(theDate, "dd/MM/yyyy") + '</small></span>' +
         '</div>' +
         '</div>' +
 
-        '<div class="row pb-2 mb-4 border-bottom border-success border-3">' +
+        '<div class="row pb-2">' +
         '<div class="col text-start">' + itemAntesPrecio + '</div>' +
         '<div class="col text-end">' +
-        '<span><small>Nro. de combo: ' + itemCombo + '</small></span>' +
+        '<span><small>Nro. de combo: ' + kendo.htmlEncode(itemCombo) + '</small></span>' +
         '</div>' +
         '</div>' +
+        '</footer>';
 
+      var contentBody =
+        '<div style="border: 15px solid #198754;" class="cartel-combo container-xxl rounded-1">' +
         '<div class="row mb-4 bg-success text-white">' +
         '<div class="col text-center">' +
         '<span><h4><strong>' + itemTextoPresentacionMejorando + '</strong></h4></span>' +
         '</div>' +
         '</div>' +
 
-        '<div class="row">' +
+        '<div class="row bloque-precio">' +
         '<div class="col text-center">' +
-        '<span style="font-size:200px; font-weight: bold;">' + kendo.toString(itemPrecioxCantidadTotal, "c0") + '</span>' +
+        '<span class="precio-vigente importe-principal importe-contado" data-ajustar-ancho>' + itemPrecioxCantidadTotal + '</span>' +
         '</div>' +
         '</div>' +
 
@@ -368,40 +494,20 @@ export default {
         '<div class="row mb-4">' +
         '<div class="col text-center"><span><small>* Pago en efectivo, tarjeta de débito o medios electónicos. <br> Consúltanos por pagos en cuotas con tarjetas créditos.</small></span></div>' +
         '</div>' +
+        pieCartelSinTitulo +
         '</div>';
 
       var contentBodyConCuotas =
-        '<div style="border: 15px solid #198754;" class="container-xxl rounded-1">' +
-        '<div class="row pb-2">' +
-        '<div class="col">' +
-        '<span><small>' + itemsCodArts.join(' - ') + '</small></span>' +
-        '</div>' +
-        '</div>' +
-        '<div class="row align-items-start pb-2 mb-2">' +
-        '<div class="col-8">' +
-        '<span><strong>' + itemNombre + '</strong></span>' +
-        '</div>' +
-        '<div class="col-4 text-end">' +
-        '<span><small>Fecha de emisión: ' + kendo.toString(theDate, "dd/MM/yyyy") + '</small></span>' +
-        '</div>' +
-        '</div>' +
-
-        '<div class="row pb-2 mb-4 border-bottom border-success border-3">' +
-        '<div class="col text-start">' + itemAntesPrecio + '</div>' +
-        '<div class="col text-end">' +
-        '<span><small>Nro. de combo: ' + itemCombo + '</small></span>' +
-        '</div>' +
-        '</div>' +
-
+        '<div style="border: 15px solid #198754;" class="cartel-combo container-xxl rounded-1">' +
         '<div class="row mb-4 bg-success text-white">' +
         '<div class="col text-center">' +
         '<span><h4><strong>' + itemTextoPresentacionMejorando + '</strong></h4></span>' +
         '</div>' +
         '</div>' +
 
-        '<div class="row">' +
+        '<div class="row bloque-precio">' +
         '<div class="col text-center">' +
-        '<span style="font-size:10rem; font-weight: bold;">' + kendo.toString(itemPrecioxCantidadTotal, "c0") + '</span>' +
+        '<span class="precio-vigente importe-principal importe-con-cuotas" data-ajustar-ancho>' + itemPrecioxCantidadTotal + '</span>' +
         '</div>' +
         '</div>' +
 
@@ -418,28 +524,88 @@ export default {
         '<div class="row">' +
         '<div class="col text-center">' +
         '<p class="uppercase text-decoration-underline"><strong>PAGALO EN ' + NroCuotas + ' CUOTAS SIN INTERÉS CON TARJETA DE CREDITO - VISA - MASTERCARD</strong></p>' +
-        '<P>Valor de la cuota: <strong class="text-decoration-underline">' + kendo.toString(valorCuotas, 'c0') + '</strong></P>' +
+        '<p>Valor de la cuota: <strong class="precio-vigente text-decoration-underline">' + kendo.toString(valorCuotas, 'c0') + '</strong></p>' +
         '</div>' +
         '</div>' +
 
         '<div class="row mb-2">' +
         '<div class="col text-center"><span><small>Las promociones de Outlet no son acumulables con otras promociones, ni se aplican sobre las listas de precios especiales. Sin devolución.</small></span></div>' +
         '</div>' +
+        pieCartelSinTitulo +
         '</div>';
 
-      var htmlEnd = '</body></html>';
+      var htmlEnd = '</div></body></html>';
 
-      if (checkboxCuotas == false) {
-        printableContent = contentBody
+      if (checkboxTitulo) {
+        const diseno = disenoCartel.val();
+        const claseDiseno = diseno === 'marco-rojo' || diseno === 'titulo-rojo' ? ` cartel-${diseno}` : '';
+        var detalleArticulos = Array.from(data, item =>
+          [item.ARTS_NOMBRE || itemNombre, item.ARTS_ARTICULO_EMP].filter(Boolean).join(' · ')
+        ).join(' / ');
+
+        var contentBodyConTitulo = `
+          <main class="cartel-combo cartel-con-titulo${claseDiseno}" style="box-sizing: border-box; margin: 0 auto; padding: 24px; border-radius: 4px; color: #000; font-family: Arial, sans-serif; overflow-wrap: anywhere;">
+            <h1 class="titulo-remate" data-ajustar-ancho style="margin: 0 0 16px; font-weight: 900; line-height: 1; text-transform: uppercase;">${kendo.htmlEncode(tituloCartel)}</h1>
+            <div class="bloque-precio" style="margin-bottom: 20px;">
+              <p class="precio-anterior anterior-remate">Precio anterior <s>${kendo.htmlEncode(itemPrecioCdoxCantidadSubtotal)}</s></p>
+              <strong class="precio-vigente importe-principal importe-remate" data-ajustar-ancho style="font-weight: 900; line-height: 1;">${kendo.htmlEncode(itemPrecioxCantidadTotal)}</strong>
+              <strong class="leyenda-contado">Por ${unidMed}, contado</strong>
+            </div>
+            <footer class="pie-remate" style="border-top: 3px solid #198754; padding-top: 12px;">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px;">
+                <strong>Nro. de combo ${kendo.htmlEncode(itemCombo)}</strong>
+                <span>Fecha de emisión: ${kendo.toString(theDate, 'dd/MM/yyyy')}</span>
+              </div>
+              <div>${kendo.htmlEncode(detalleArticulos)}</div>
+            </footer>
+          </main>`;
+        printableContent = contentBodyConTitulo;
+      } else if (checkboxCuotas) {
+        printableContent = contentBodyConCuotas;
       } else {
-        printableContent = contentBodyConCuotas
+        printableContent = contentBody;
       }
 
       doc.write(htmlStart + printableContent + htmlEnd);
+      win.addEventListener('load', async function () {
+        await doc.fonts.ready;
+
+        const textosAjustados = [];
+        for (const texto of doc.querySelectorAll('[data-ajustar-ancho]')) {
+          texto.style.whiteSpace = 'nowrap';
+          const rango = doc.createRange();
+          rango.selectNodeContents(texto);
+          const ancho = rango.getBoundingClientRect().width;
+          const tamanoFuente = parseFloat(win.getComputedStyle(texto).fontSize);
+          texto.style.removeProperty('white-space');
+          if (ancho > 0) {
+            const factor = 0.93 * tamanoFuente / ancho;
+            texto.style.setProperty('--factor-texto', factor);
+            textosAjustados.push({ texto, factor });
+          }
+        }
+
+        // Medir con el mismo ancho y estilos que usará la hoja al imprimir.
+        const estilosImpresion = doc.getElementById('estilos-impresion');
+        estilosImpresion.media = 'all';
+        const hoja = doc.querySelector('.hoja-cartel');
+        const cartel = hoja.querySelector('.cartel-combo');
+        if (textosAjustados.length) {
+          const estilosCartel = win.getComputedStyle(cartel);
+          const anchoInterior = cartel.clientWidth - parseFloat(estilosCartel.paddingLeft) - parseFloat(estilosCartel.paddingRight);
+          for (const { texto, factor } of textosAjustados) {
+            texto.style.setProperty('--tamano-impreso', `${Math.floor(anchoInterior * factor)}px`);
+          }
+        }
+        const escala = hoja.getBoundingClientRect().height / cartel.getBoundingClientRect().height;
+        if (escala < 1) {
+          hoja.style.setProperty('--transformacion-cartel', `scale(${escala})`);
+          hoja.style.setProperty('--desborde-cartel', 'hidden');
+        }
+        estilosImpresion.media = 'print';
+        win.print();
+      }, { once: true });
       doc.close();
-      setTimeout(function () {
-        win.print()
-      }, 500);
     })
   }
 }

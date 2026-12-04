@@ -927,6 +927,24 @@ const routes = [
 					metaTags: [{ name: "Consulta de transferencias duplicadas" }],
 				},
 			},
+			{
+				path: "consultasaldoiva",
+				name: "consultasaldoiva",
+				component: () => import("@/views/SaldoIVA.vue"),
+				props: true,
+				meta: {
+					requiresAuth: true,
+					roles: [
+						"Gerencia",
+						"Sistemas",
+						"Administracion y Finanzas",
+						"Cuentas Corrientes",
+					],
+					title: "Consulta de saldo de IVA",
+					back: true,
+					metaTags: [{ name: "Consulta de saldo de IVA" }],
+				},
+			},
 		],
 	},
 	{
