@@ -4,7 +4,7 @@
             <div class="encabezado-titulo">
                 <div style="margin-left: 5px; color: white;" class="icon-title">
                     <i class="pi pi-search text-white" style="font-size: 1rem"></i>
-                    <span class="ms-2 text-white">Consulta de saldo de IVA</span>
+                    <span class="ms-2 text-white">Consulta Saldo de IVA</span>
                 </div>
             </div>
             <Toast position="bottom-right" />

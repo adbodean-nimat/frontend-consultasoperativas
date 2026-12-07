@@ -1,6 +1,6 @@
 <template>
     <div>
-        <Dialog v-model:visible="visible" header="Configuración de Saldo de IVA" :modal="true" :closable="true"
+        <Dialog v-model:visible="visible" header="Configuración Saldo de IVA" :modal="true" :closable="true"
             :style="{ width: '975px' }">
             <SaldoIVAReviewConfig :visible="visible = true" class="mb-2" />
         </Dialog>
@@ -16,7 +16,7 @@
                 <i class="pi pi-angle-up" v-else></i>
             </template>
             <template #icons>
-                <Button variant="link" class="me-1" icon="pi pi-sliders-h" title="Configuración de Saldo de IVA"
+                <Button variant="link" class="me-1" icon="pi pi-sliders-h" title="Configuración Saldo de IVA"
                     @click="visible = true" />
             </template>
             <div class="row g-3 align-items-end mb-4">

@@ -43,7 +43,7 @@
                                         <i class="pi pi-search text-white" style="font-size: 2rem"></i>
                                     </div>
                                     <div class="title-column" style="text-align: right;">
-                                        <p>Consulta de saldo de IVA</p>
+                                        <p>Consulta Saldo de IVA</p>
                                     </div>
                                 </div>
                             </div>
