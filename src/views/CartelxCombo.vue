@@ -340,8 +340,9 @@ export default {
       var itemPrecioCdoxCantidadSubtotal = kendo.toString(sumWithInitial2, "c2");
       var theDate = new Date();
       var itemCombo = data[0].CMBA_COMBO_ART
-      var ClasArt2 = data[0].Clas_Art_2
-      var unidMed = ClasArt2 == '0004' ? 'M2' : 'unidad';
+      // var ClasArt2 = data[0].Clas_Art_2
+      var ClasArt3 = data[0].Clas_Art_3
+      var unidMed = ClasArt3 == '0003' ? 'M2' : ClasArt3 == '0004' ? 'M2' : ClasArt3 == '0005' ? 'M2' : ClasArt3 == '0007' ? 'M2' : ClasArt3 == '0016' ? 'M2' : 'unidad';
       var descuento = data[0].CMBD_POR_DESC
       var itemTextoPresentacion = data[0].Texto_presentacion
       var itemAntesPrecio = data[0].CMBD_POR_DESC == 0 ? '' : '<span class="precio-anterior"><small>Antes: </small><strong style="font-size: 20px;">' + itemPrecioCdoxCantidadSubtotal + '</strong></span>';
