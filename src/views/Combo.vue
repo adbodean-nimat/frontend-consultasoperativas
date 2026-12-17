@@ -34,7 +34,8 @@
       <grid ref="grid" :height="'95vh'" :data-source-ref="'remoteDataSourceCombo'" :sortable-mode="'multiple'"
         :sortable-allow-unsort="true" :sortable-show-indexes="true" :pageable-page-sizes="[50, 100, 200, 500]"
         :filterable="true" :reorderable="true" :resizable="true" :groupable="true" :column-menu="true"
-        :navigatable="true" :toolbar="toolbarTemplate" :allow-copy="true" :selectable="true" @databound="dataBound">
+        :navigatable="true" :toolbar="toolbarTemplate" :allow-copy="true" :selectable="true"
+        @databound="fitInitialColumns" @filter="preserveFilterScroll">
         <grid-column field="Cod_Combo" title="Código Combo" width="50"></grid-column>
         <grid-column field="Nombre_combo" title="Nombre Combo" width="100"></grid-column>
         <grid-column field="Observacion_combo" title="Observación" width="100"></grid-column>
@@ -54,10 +55,8 @@
           template="#: kendo.toString(Pre_Oferta_Cdo_x_Uni, 'c2')#" :aggregates="['sum']"
           group-footer-template="#: kendo.toString(sum, 'c2')#"></grid-column>
         <grid-column field="Desarmable" title="¿Desarmable?"></grid-column>
-        <grid-column field="Vigente_desde" title="Fecha vigente desde"
-          template="#: Vigente_desde == null ? '' : kendo.toString(kendo.parseDate(Vigente_desde, 'yyyy-MM-dd'), 'dd/MM/yyyy') #"></grid-column>
-        <grid-column field="CMBA_FECHA_VIG_HASTA" title="Fecha vigente hasta"
-          template="#: kendo.toString(kendo.parseDate(CMBA_FECHA_VIG_HASTA, 'yyyy-MM-dd'), 'dd/MM/yyyy') #"></grid-column>
+        <grid-column field="Vigente_desde" title="Fecha vigente desde" format="{0:dd/MM/yyyy}"></grid-column>
+        <grid-column field="CMBA_FECHA_VIG_HASTA" title="Fecha vigente hasta" format="{0:dd/MM/yyyy}"></grid-column>
         <grid-column field="Porcent_Dto_incluido_en_oferta" title="Dto. Incluido en Oferta"
           template="#: kendo.format('{0:p2}', Porcent_Dto_incluido_en_oferta / 100)#"></grid-column>
         <grid-column field="Stock_oferta" title="Stock Oferta"></grid-column>
@@ -78,6 +77,11 @@ import { Grid, GridColumn } from '@progress/kendo-grid-vue-wrapper'
 import { Button } from '@progress/kendo-buttons-vue-wrapper'
 import { directive as fullscreen } from 'vue-fullscreen'
 
+function parseFechaVigencia(value) {
+  if (value instanceof Date) return value
+  return value ? kendo.parseExactDate(value.slice(0, 10), 'yyyy-MM-dd') : null
+}
+
 export default {
   name: 'ListaCombo',
   directives: {
@@ -95,6 +99,7 @@ export default {
       fullscreen: false,
       teleport: true,
       pageOnly: true,
+      columnsFitted: false,
       title: 'Lista de precios - Combo',
       schemaModelFields: {
         Cod_Combo: { type: 'number' },
@@ -109,8 +114,8 @@ export default {
         Pre_Nomal_L1_Cdo: { type: 'number' },
         Pre_Oferta_Cdo_x_Uni: { type: 'number' },
         Desarmable: { type: 'string' },
-        Vigente_desde: { type: 'string' },
-        CMBA_FECHA_VIG_HASTA: { type: 'date' },
+        Vigente_desde: { type: 'date', parse: parseFechaVigencia },
+        CMBA_FECHA_VIG_HASTA: { type: 'date', parse: parseFechaVigencia },
         Porcent_Dto_incluido_en_oferta: { type: 'number' },
         Stock_oferta: { type: 'string' }
       }
@@ -132,11 +137,32 @@ export default {
     }
   },
   methods: {
-    dataBound: function () {
-      var grid = this.$refs.grid.kendoWidget();
-      for (var i = 0; i < grid.columns.length; i++) {
-        grid.autoFitColumn(i);
+    fitInitialColumns({ sender: grid }) {
+      if (!this.columnsFitted && grid.dataSource.total() > 0) {
+        grid.autoFitColumns()
+        this.columnsFitted = true
       }
+    },
+    preserveFilterScroll({ sender: grid }) {
+      const wrapper = grid.wrapper[0]
+      const content = grid.content[0]
+      const columnScroll = content.scrollLeft
+      const pageScroll = []
+      for (let element = wrapper.parentElement; element; element = element.parentElement) {
+        pageScroll.push({ element, left: element.scrollLeft, top: element.scrollTop })
+      }
+
+      // Kendo redraws the results and closes the menu after emitting filter.
+      requestAnimationFrame(() => {
+        if (!wrapper.isConnected) return
+
+        content.scrollLeft = columnScroll
+        for (const { element, left, top } of pageScroll) {
+          if (element.scrollLeft !== left || element.scrollTop !== top) {
+            element.scrollTo({ left, top, behavior: 'instant' })
+          }
+        }
+      })
     },
     readData: function (e) {
       var token = this.token
@@ -182,10 +208,12 @@ export default {
     vigenciaOferta.kendoSwitch({
       size: 'small',
       change: (e) => {
+        const hoy = new Date()
+        hoy.setHours(0, 0, 0, 0)
         var checked = e.checked
         if (checked == true) {
           var filter = { logic: "and", filters: [] };
-          filter.filters.push({ field: "CMBA_FECHA_VIG_HASTA", operator: "gte", value: kendo.parseDate(new Date(), 'dd-MM-yyyy') });
+          filter.filters.push({ field: "CMBA_FECHA_VIG_HASTA", operator: "gte", value: hoy });
           filter.filters.push({ field: "CMBA_FECHA_VIG_HASTA", operator: "isnotnull" });
           filter.filters.push({ field: "Porcent_Dto_incluido_en_oferta", operator: "gt", value: 0 });
           grid.dataSource.filter(filter);
