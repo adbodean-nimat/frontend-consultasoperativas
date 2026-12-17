@@ -77,5 +77,6 @@ export function normalizarProductos(rows) {
 		clasificacion8: row.CA08_NOMBRE,
 		nombreComprador: row["Nombre Comprador"],
 		ventasUltimoAnio: row["Vtas Ult Año"],
+		ventasPeriodo: row["Ventas período"],
 	}));
 }

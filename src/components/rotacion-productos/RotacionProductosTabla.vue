@@ -13,6 +13,10 @@
       <template #body="{ data }"><span class="article-name" :title="data.nombreArticulo">{{ display(data.nombreArticulo)
           }}</span></template>
     </Column>
+    <Column v-if="periodoVentas" field="ventasPeriodo" header="Ventas del período" sortable
+      style="min-width: 11rem; text-align: center;" bodyClass="number-cell">
+      <template #body="{ data }">{{ formatNumber(data.ventasPeriodo) }}</template>
+    </Column>
     <Column field="stockUnidades" header="Stock" sortable style="min-width: 7rem; text-align: center;"
       bodyClass="number-cell">
       <template #body="{ data }"><span :class="{ negative: isNegative(data.stockUnidades) }">{{
@@ -90,7 +94,7 @@ import DataTable from "primevue/datatable";
 import Tag from "primevue/tag";
 import { aNumero, formatCurrency, formatDate, formatNumber, tieneExhibicion } from "@/utils/rotacionProductos";
 
-defineProps({ productos: { type: Array, required: true }, loading: Boolean });
+defineProps({ productos: { type: Array, required: true }, loading: Boolean, periodoVentas: Boolean });
 const display = (value) => value === null || value === undefined || value === "" ? "—" : value;
 const isNegative = (value) => aNumero(value) !== null && aNumero(value) < 0;
 function daysSeverity(value) {

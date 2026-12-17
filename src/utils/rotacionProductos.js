@@ -103,7 +103,14 @@ const NUMBER_FIELDS = new Set([
 	"cantidadUltimaEntrada",
 	"diasUltimoMovimiento",
 	"ventasUltimoAnio",
+	"ventasPeriodo",
 ]);
+
+function columnasExportacion(productos) {
+	return productos.some((producto) => producto.ventasPeriodo != null)
+		? [...CSV_COLUMNS, ["Ventas del período", "ventasPeriodo"]]
+		: CSV_COLUMNS;
+}
 
 function csvCell(value) {
 	const text = value === null || value === undefined ? "" : String(value);
@@ -111,10 +118,11 @@ function csvCell(value) {
 }
 
 export function exportarProductosCsv(productos) {
-	const lines = [CSV_COLUMNS.map(([header]) => csvCell(header)).join(",")];
+	const columnas = columnasExportacion(productos);
+	const lines = [columnas.map(([header]) => csvCell(header)).join(",")];
 	productos.forEach((producto) => {
 		lines.push(
-			CSV_COLUMNS.map(([, field]) => {
+			columnas.map(([, field]) => {
 				const value =
 					field === "codigoArticulo"
 						? `="${String(producto[field] ?? "").replace(/"/g, '""')}"`
@@ -157,10 +165,11 @@ function clipboardCell(field, value) {
 }
 
 export function crearTextoGrillaProductos(productos) {
-	const lines = [CSV_COLUMNS.map(([header]) => header).join("\t")];
+	const columnas = columnasExportacion(productos);
+	const lines = [columnas.map(([header]) => header).join("\t")];
 	productos.forEach((producto) => {
 		lines.push(
-			CSV_COLUMNS.map(([, field]) =>
+			columnas.map(([, field]) =>
 				clipboardCell(field, producto[field]),
 			).join("\t"),
 		);

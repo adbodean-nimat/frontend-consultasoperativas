@@ -26,6 +26,8 @@ export function crearFiltrosRotacionIniciales() {
 		exhibicion: null,
 		diasDesde: null,
 		diasHasta: null,
+		ventasDesde: null,
+		ventasHasta: null,
 	};
 }
 
@@ -65,6 +67,10 @@ export function normalizarFiltrosRotacion(filtros = {}) {
 	const diasHasta = enteroNoNegativo(filtros.diasHasta);
 	if (diasDesde !== null) params.diasDesde = diasDesde;
 	if (diasHasta !== null) params.diasHasta = diasHasta;
+	const ventasDesde = enteroNoNegativo(filtros.ventasDesde);
+	const ventasHasta = enteroNoNegativo(filtros.ventasHasta);
+	if (ventasDesde !== null) params.ventasDesde = ventasDesde;
+	if (ventasHasta !== null) params.ventasHasta = ventasHasta;
 
 	return params;
 }

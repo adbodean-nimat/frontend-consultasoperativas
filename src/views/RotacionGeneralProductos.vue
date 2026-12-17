@@ -71,9 +71,14 @@
 
       <Toolbar v-if="respuestaOriginal" class="my-2 bg-transparent border-0 text-white">
         <template #start>
-          <div class="d-flex flex-row align-items-center gap-2">
+          <div class="d-flex flex-wrap align-items-center gap-2">
             <span>Fecha de emisión:
               <Badge severity="secondary" size="large">{{ formatDateTime(ultimaActualizacion) }}</Badge>
+            </span>
+            <span v-if="periodoVentasConsultado">Período consultado:
+              <Badge severity="secondary" size="large">
+                {{ formatDate(periodoVentasConsultado.desde) }} al {{ formatDate(periodoVentasConsultado.hasta) }}
+              </Badge>
             </span>
           </div>
         </template>
@@ -112,7 +117,8 @@
       </div>
       <div v-else-if="respuestaOriginal" class="card my-0 table-panel rotation-grid-wrapper"
         aria-label="Resultados de rotación general de productos">
-        <RotacionProductosTabla :productos="productosFiltrados" :loading="cargando" />
+        <RotacionProductosTabla :key="conVentasPeriodo ? ultimaActualizacion?.getTime() : 'general'"
+          :productos="productosFiltrados" :loading="cargando" :periodoVentas="conVentasPeriodo" />
       </div>
       <Toast />
     </div>
@@ -140,6 +146,7 @@ import { crearFiltrosRotacionIniciales } from "@/services/rotacionGeneralProduct
 import {
   copiarProductosAlPortapapeles,
   exportarProductosCsv,
+  formatDate,
   formatDateTime,
 } from "@/utils/rotacionProductos";
 
@@ -186,6 +193,8 @@ const opciones = computed(() => ({
   clasificacion8: clasificaciones.value.clasificacion8,
 }));
 
+const periodoVentasConsultado = computed(() => respuestaOriginal.value?.periodoVentas);
+const conVentasPeriodo = computed(() => Boolean(periodoVentasConsultado.value) || productos.value[0]?.ventasPeriodo != null);
 const productosFiltrados = computed(() => {
   const search = busquedaDebounced.value;
   return productos.value.filter((producto) => {

@@ -39,6 +39,16 @@
       <InputNumber inputId="rotacion-dias-hasta" :modelValue="modelValue.diasHasta" placeholder="Hasta" :min="0"
         :maxFractionDigits="0" fluid @update:modelValue="update('diasHasta', $event)" />
     </fieldset>
+    <fieldset class="filter days-filter">
+      <legend>Días más ventas</legend>
+      <InputNumber inputId="rotacion-ventas-desde" aria-label="Días más ventas desde"
+        :modelValue="modelValue.ventasDesde" placeholder="Desde" :min="0" :maxFractionDigits="0" fluid
+        @update:modelValue="update('ventasDesde', $event)" />
+      <span class="mx-1" aria-hidden="true">a</span>
+      <InputNumber inputId="rotacion-ventas-hasta" aria-label="Días más ventas hasta"
+        :modelValue="modelValue.ventasHasta" placeholder="Hasta" :min="0" :maxFractionDigits="0" fluid
+        @update:modelValue="update('ventasHasta', $event)" />
+    </fieldset>
   </section>
 </template>
 

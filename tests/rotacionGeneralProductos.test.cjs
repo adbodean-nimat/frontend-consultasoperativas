@@ -42,6 +42,17 @@ describe("copiado de la grilla", () => {
 });
 
 describe("filtros de rotación general de productos", () => {
+	test("envía el período de ventas independientemente de los días sin venta", () => {
+		assert.deepEqual(
+			filtros.normalizarFiltrosRotacion({ ventasDesde: 0, ventasHasta: "90", diasDesde: 30 }),
+			{ ventasDesde: 0, ventasHasta: 90, diasDesde: 30 },
+		);
+		const iniciales = filtros.crearFiltrosRotacionIniciales();
+		assert.equal(iniciales.ventasDesde, null);
+		assert.equal(iniciales.ventasHasta, null);
+		assert.deepEqual(filtros.normalizarFiltrosRotacion(iniciales), {});
+		assert.match(rotacionUtils.crearTextoGrillaProductos([{ ventasPeriodo: 14 }]), /Ventas del período\n[^\n]*\t14$/);
+	});
 	test("serializa multiselecciones como arrays con corchetes de Axios", () => {
 		const params = filtros.normalizarFiltrosRotacion({
 			compradores: ["Comprador A", "Comprador B"],

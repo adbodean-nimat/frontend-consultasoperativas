@@ -29,7 +29,17 @@
         </div>
       </div>
       <div id="windowForAssign">
+
+
+
         <div id="cron">
+          <h4>Actualización automática</h4>
+          <div class="row g-3 p-3 align-items-center">
+            <div class="col">
+              <input id="input-switch1" aria-label="Switch" />
+              <label for="" class="col-form-label ms-3">Estado de actualizción automática</label>
+            </div>
+          </div>
           <div class="row g-3 p-3 align-items-center">
             <div class="col">
               <label for="" class="col-form-label">Lunes a Viernes</label>
@@ -41,6 +51,25 @@
             <div class="col">
               <label for="" class="col-form-label">Sábados</label>
               <input id="cron2" value="">
+            </div>
+          </div>
+
+
+
+          <Divider layout="horizontal" class="my-3" />
+
+
+          <h4>Alta los artículos nuevos</h4>
+          <div class="row g-3 p-3 align-items-center">
+            <div class="col">
+              <input id="input-switch2" aria-label="Switch" />
+              <label for="" class="col-form-label ms-3">Estado de alta los articulos nuevos</label>
+            </div>
+          </div>
+          <div class="row g-3 p-3 align-items-center">
+            <div class="col">
+              <label for="" class="col-form-label"></label>
+              <input id="cron3" value="" />
             </div>
           </div>
 
@@ -122,7 +151,7 @@
       <grid id="grid" ref="grid" :height="'95vh'" :data-source-ref="'remoteDataSourceArticulosWeb'" :navigatable="true"
         :filterable="true" :reorderable="true" :resizable="true" :column-menu="true" :pageable="true"
         :sortable-mode="'multiple'" :editable="'popup'"
-        :toolbar="['create', { name: 'gear', text: 'Editar Cron', iconClass: 'k-icon k-i-gear' }, { name: 'gear2', text: 'Editar por Clasif. 5', iconClass: 'k-icon k-i-gear' }, { name: 'download', text: 'Descargar Excel', iconClass: 'k-icon k-i-excel' }, { name: 'actualizar', text: 'Actualizar Web' }, { template: toolbarTemplate }, { template: toolbarLoading }, { template: actualizacionautomatica }]"
+        :toolbar="['create', { name: 'gear', text: 'Cron', iconClass: 'k-icon k-i-gear' }, { name: 'gear2', text: 'Clasif. 5', iconClass: 'k-icon k-i-gear', title: 'Clasif. 5' }, { name: 'download', text: '', iconClass: 'k-icon k-i-excel', title: 'Descargar Excel' }, { name: 'actualizar', text: '', iconClass: 'k-icon k-i-refresh', title: 'Actualizar Web' }, { template: toolbarTemplate }, { template: toolbarLoading }, { template: actualizacionautomatica }]"
         @save="onSave">
         <grid-column :command="['edit', 'destroy']" :title="'&nbsp;'" :width="220"></grid-column>
         <grid-column :field="'publicado'" :title="'Publicado'" template="#= publicado == true ? 'Si' : 'No' #"
@@ -176,6 +205,8 @@ import { DataSource } from '@progress/kendo-datasource-vue-wrapper'
 import { Grid, GridColumn } from '@progress/kendo-grid-vue-wrapper'
 import { Button } from '@progress/kendo-buttons-vue-wrapper'
 import { directive as fullscreen } from 'vue-fullscreen'
+import Divider from 'primevue/divider';
+import { h } from "vue";
 
 export default {
   name: 'ArticulosWeb',
@@ -186,7 +217,8 @@ export default {
     "grid": Grid,
     "grid-column": GridColumn,
     "datasource": DataSource,
-    "kbutton": Button
+    "kbutton": Button,
+    Divider,
   },
   data() {
     return {
@@ -267,12 +299,24 @@ export default {
       const res = await fetch(urlApi2, { method: 'GET', headers: { Authorization: `Basic ${token}` } });
       const data = await res.json();
       var checkedUpdate = data[0].actualizacion_automatica
+      var checkedUpdateProductosNuevos = data[0].actualizacion_automatica_productos_nuevos
       var fecha = kendo.toString(new Date(data[0].actualizacion_fecha), "g", "es-AR")
       this.fechaupdate = fecha;
       kendo.jQuery("div#lastupdate").empty();
       kendo.jQuery("div#lastupdate").append(fecha);
       kendo.jQuery("input#cron1").val(data[0].actualizacion_cron_lunesaviernes);
       kendo.jQuery("input#cron2").val(data[0].actualizacion_cron_sabados);
+      kendo.jQuery("input#cron3").val(data[0].actualizacion_cron_productos_nuevos);
+
+      kendo.jQuery("#input-switch1").kendoSwitch({
+        size: 'small',
+        checked: checkedUpdate
+      })
+
+      kendo.jQuery("#input-switch2").kendoSwitch({
+        size: 'small',
+        checked: checkedUpdateProductosNuevos
+      })
 
       kendo.jQuery("#input-switch").kendoSwitch({
         size: 'small',
@@ -685,6 +729,9 @@ export default {
     kendo.jQuery("#cron2").kendoTextBox({
       fillMode: 'flat'
     });
+    kendo.jQuery("#cron3").kendoTextBox({
+      fillMode: 'flat'
+    });
 
     kendo.jQuery("#input1").kendoMultiSelect({
       fillMode: 'flat',
@@ -789,16 +836,28 @@ export default {
         e.preventDefault();
         var cron1 = kendo.jQuery('#cron1').val();
         var cron2 = kendo.jQuery('#cron2').val();
-        var data = { actualizacion_cron_lunesaviernes: cron1, actualizacion_cron_sabados: cron2 }
+        var cron3 = kendo.jQuery('#cron3').val();
+        var inputBoolean1 = kendo.jQuery('#input-switch1').data("kendoSwitch").value();
+        var inputBoolean2 = kendo.jQuery('#input-switch2').data("kendoSwitch").value();
+        var data = {
+          actualizacion_automatica: inputBoolean1,
+          actualizacion_cron_lunesaviernes: cron1,
+          actualizacion_cron_sabados: cron2,
+          actualizacion_automatica_productos_nuevos: inputBoolean2,
+          actualizacion_cron_productos_nuevos: cron3
+        }
         const token = this.token
         const urlApiCron = this.UrlApiActualizacionWebCron
         var validCron1 = isValidCron(cron1, { seconds: true })
         var validCron2 = isValidCron(cron2, { seconds: true })
+        var validCron3 = isValidCron(cron3, { seconds: false })
 
         if (validCron1 == false) {
           kendo.alert('Cron "Lunes a Viernes" inválida').element.getKendoAlert().title("Mensaje");
         } else if (validCron2 == false) {
           kendo.alert('Cron "Sábados" inválida').element.getKendoAlert().title("Mensaje");
+        } else if (validCron3 == false) {
+          kendo.alert('Cron "Productos nuevos" inválida').element.getKendoAlert().title("Mensaje");
         } else {
           kendo.jQuery.when(
             kendo.jQuery.ajax({
